@@ -13,4 +13,3 @@ make dist
 find_dist_packages | while IFS= read -r package; do
 	echo "Built ${package}"
 done
-
