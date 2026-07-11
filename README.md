@@ -8,7 +8,7 @@ butterflV is a work-in-progress VCV Rack plugin collection for sound-design modu
 
 ## Modules
 
-- **Flutter Scope**: a two-channel polyphonic oscilloscope with pass-through outputs.
+- **V Scope**: a two-channel polyphonic oscilloscope with pass-through outputs.
 
 ## Name
 
@@ -32,7 +32,13 @@ make install
 For local test installs, copy `.env.example` to `.env`, set your Rack SDK path, then run:
 
 ```sh
-scripts/build-test.sh
+scripts/install-local.sh
 ```
 
 The script builds a `.vcvplugin` package and installs it into Rack's user plugin folder.
+
+To build a package without installing it locally:
+
+```sh
+scripts/build-dist.sh
+```

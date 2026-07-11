@@ -7,7 +7,7 @@
 static const int BUFFER_SIZE = 256;
 
 
-struct FlutterScope : Module {
+struct VScope : Module {
 	enum ParamIds {
 		X_SCALE_PARAM,
 		X_POS_PARAM,
@@ -50,7 +50,7 @@ struct FlutterScope : Module {
 
 	dsp::SchmittTrigger triggers[PORT_MAX_CHANNELS];
 
-	FlutterScope() {
+	VScope() {
 		config(NUM_PARAMS, NUM_INPUTS, NUM_OUTPUTS, NUM_LIGHTS);
 
 		configParam(X_SCALE_PARAM, 0.f, 8.f, 0.f, "Ch 1 gain", " V/screen", 1 / 2.f, 20);
@@ -174,7 +174,7 @@ struct FlutterScope : Module {
 };
 
 
-FlutterScope::Point DEMO_POINT_BUFFER[BUFFER_SIZE];
+VScope::Point DEMO_POINT_BUFFER[BUFFER_SIZE];
 
 
 static void initDemoPointBuffer() {
@@ -185,15 +185,15 @@ static void initDemoPointBuffer() {
 
 	for (int i = 0; i < BUFFER_SIZE; i++) {
 		float phase = float(i) / BUFFER_SIZE;
-		FlutterScope::Point point;
+		VScope::Point point;
 		point.min = point.max = 4.f * std::sin(2.f * M_PI * phase * 2.f);
 		DEMO_POINT_BUFFER[i] = point;
 	}
 }
 
 
-struct FlutterScopeDisplay : LedDisplay {
-	FlutterScope* module = NULL;
+struct VScopeDisplay : LedDisplay {
+	VScope* module = NULL;
 	ModuleWidget* moduleWidget = NULL;
 	int statsFrame = 0;
 	std::string fontPath = asset::system("res/fonts/ShareTechMono-Regular.ttf");
@@ -206,7 +206,7 @@ struct FlutterScopeDisplay : LedDisplay {
 	Stats statsX;
 	Stats statsY;
 
-	FlutterScopeDisplay() {
+	VScopeDisplay() {
 		initDemoPointBuffer();
 	}
 
@@ -220,7 +220,7 @@ struct FlutterScopeDisplay : LedDisplay {
 		stats = Stats();
 		for (int i = 0; i < BUFFER_SIZE; i++) {
 			for (int c = 0; c < channels; c++) {
-				FlutterScope::Point point = module->pointBuffer[i][wave][c];
+				VScope::Point point = module->pointBuffer[i][wave][c];
 				stats.max = std::fmax(stats.max, point.max);
 				stats.min = std::fmin(stats.min, point.min);
 			}
@@ -228,7 +228,7 @@ struct FlutterScopeDisplay : LedDisplay {
 	}
 
 	void drawWave(const DrawArgs& args, int wave, int channel, float offset, float gain) {
-		FlutterScope::Point pointBuffer[BUFFER_SIZE];
+		VScope::Point pointBuffer[BUFFER_SIZE];
 		for (int i = 0; i < BUFFER_SIZE; i++) {
 			pointBuffer[i] = module ? module->pointBuffer[i][wave][channel] : DEMO_POINT_BUFFER[i];
 		}
@@ -239,7 +239,7 @@ struct FlutterScopeDisplay : LedDisplay {
 		nvgBeginPath(args.vg);
 
 		for (int i = 0; i < BUFFER_SIZE; i++) {
-			const FlutterScope::Point& point = pointBuffer[i];
+			const VScope::Point& point = pointBuffer[i];
 			float max = std::isfinite(point.max) ? point.max : 0.f;
 
 			Vec p;
@@ -253,7 +253,7 @@ struct FlutterScopeDisplay : LedDisplay {
 				nvgLineTo(args.vg, p.x, p.y);
 		}
 		for (int i = BUFFER_SIZE - 1; i >= 0; i--) {
-			const FlutterScope::Point& point = pointBuffer[i];
+			const VScope::Point& point = pointBuffer[i];
 			float min = std::isfinite(point.min) ? point.min : 0.f;
 
 			Vec p;
@@ -282,8 +282,8 @@ struct FlutterScopeDisplay : LedDisplay {
 		int bufferIndex = module->bufferIndex;
 		bool moved = false;
 		for (int i = 0; i < BUFFER_SIZE; i++) {
-			const FlutterScope::Point& pointX = module->pointBuffer[(i + bufferIndex) % BUFFER_SIZE][0][channel];
-			const FlutterScope::Point& pointY = module->pointBuffer[(i + bufferIndex) % BUFFER_SIZE][1][channel];
+			const VScope::Point& pointX = module->pointBuffer[(i + bufferIndex) % BUFFER_SIZE][0][channel];
+			const VScope::Point& pointY = module->pointBuffer[(i + bufferIndex) % BUFFER_SIZE][1][channel];
 			float avgX = (pointX.min + pointX.max) / 2.f;
 			float avgY = (pointY.min + pointY.max) / 2.f;
 			if (!std::isfinite(avgX) || !std::isfinite(avgY))
@@ -409,12 +409,12 @@ struct FlutterScopeDisplay : LedDisplay {
 
 		drawBackground(args);
 
-		float gainX = module ? module->params[FlutterScope::X_SCALE_PARAM].getValue() : 0.f;
+		float gainX = module ? module->params[VScope::X_SCALE_PARAM].getValue() : 0.f;
 		gainX = std::pow(2.f, std::round(gainX)) / 10.f;
-		float gainY = module ? module->params[FlutterScope::Y_SCALE_PARAM].getValue() : 0.f;
+		float gainY = module ? module->params[VScope::Y_SCALE_PARAM].getValue() : 0.f;
 		gainY = std::pow(2.f, std::round(gainY)) / 10.f;
-		float offsetX = module ? module->params[FlutterScope::X_POS_PARAM].getValue() : 5.f;
-		float offsetY = module ? module->params[FlutterScope::Y_POS_PARAM].getValue() : -5.f;
+		float offsetX = module ? module->params[VScope::X_POS_PARAM].getValue() : 5.f;
+		float offsetY = module ? module->params[VScope::Y_POS_PARAM].getValue() : -5.f;
 
 		int channelsX = module ? module->channelsX : 1;
 		int channelsY = module ? module->channelsY : 1;
@@ -437,7 +437,7 @@ struct FlutterScopeDisplay : LedDisplay {
 				drawWave(args, 0, c, offsetX, gainX);
 			}
 
-			float trigThreshold = module ? module->params[FlutterScope::THRESH_PARAM].getValue() : 0.f;
+			float trigThreshold = module ? module->params[VScope::THRESH_PARAM].getValue() : 0.f;
 			trigThreshold = (trigThreshold + offsetX) * gainX;
 			drawTriggerLine(args, trigThreshold);
 		}
@@ -454,7 +454,7 @@ struct FlutterScopeDisplay : LedDisplay {
 };
 
 
-struct FlutterScopeLabels : TransparentWidget {
+struct VScopeLabels : TransparentWidget {
 	std::string fontPath = asset::system("res/fonts/Nunito-Bold.ttf");
 
 	void draw(const DrawArgs& args) override {
@@ -468,7 +468,7 @@ struct FlutterScopeLabels : TransparentWidget {
 
 		nvgFontSize(args.vg, 9.f);
 		nvgFillColor(args.vg, nvgRGB(226, 229, 219));
-		nvgText(args.vg, mm2px(33.02f), mm2px(8.1f), "Flutter Scope", NULL);
+		nvgText(args.vg, mm2px(33.02f), mm2px(8.1f), "V Scope", NULL);
 
 		nvgFontSize(args.vg, 6.5f);
 		nvgFillColor(args.vg, nvgRGBA(226, 229, 219, 170));
@@ -495,42 +495,42 @@ struct FlutterScopeLabels : TransparentWidget {
 };
 
 
-struct FlutterScopeWidget : ModuleWidget {
-	FlutterScopeWidget(FlutterScope* module) {
+struct VScopeWidget : ModuleWidget {
+	VScopeWidget(VScope* module) {
 		setModule(module);
-		setPanel(createPanel(asset::plugin(pluginInstance, "res/FlutterScope.svg"), asset::plugin(pluginInstance, "res/FlutterScope-dark.svg")));
+		setPanel(createPanel(asset::plugin(pluginInstance, "res/panels/VScope.svg")));
 
-		addChild(createWidget<ThemedScrew>(Vec(RACK_GRID_WIDTH, 0)));
-		addChild(createWidget<ThemedScrew>(Vec(box.size.x - 2 * RACK_GRID_WIDTH, 0)));
-		addChild(createWidget<ThemedScrew>(Vec(RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
-		addChild(createWidget<ThemedScrew>(Vec(box.size.x - 2 * RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
+		addChild(createWidget<ButterScrew>(Vec(RACK_GRID_WIDTH, 0)));
+		addChild(createWidget<ButterScrew>(Vec(box.size.x - 2 * RACK_GRID_WIDTH, 0)));
+		addChild(createWidget<ButterScrew>(Vec(RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
+		addChild(createWidget<ButterScrew>(Vec(box.size.x - 2 * RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
 
-		FlutterScopeDisplay* display = createWidget<FlutterScopeDisplay>(mm2px(Vec(4.0, 13.0)));
+		VScopeDisplay* display = createWidget<VScopeDisplay>(mm2px(Vec(4.0, 13.0)));
 		display->box.size = mm2px(Vec(58.04, 55.8));
 		display->module = module;
 		display->moduleWidget = this;
 		addChild(display);
 
-		FlutterScopeLabels* labels = createWidget<FlutterScopeLabels>(Vec(0, 0));
+		VScopeLabels* labels = createWidget<VScopeLabels>(Vec(0, 0));
 		labels->box.size = box.size;
 		addChild(labels);
 
-		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<WhiteLight>>>(mm2px(Vec(8.64, 80.60)), module, FlutterScope::LISSAJOUS_PARAM, FlutterScope::LISSAJOUS_LIGHT));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(24.90, 80.55)), module, FlutterScope::X_SCALE_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(41.15, 80.55)), module, FlutterScope::Y_SCALE_PARAM));
-		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<WhiteLight>>>(mm2px(Vec(57.40, 80.52)), module, FlutterScope::TRIG_PARAM, FlutterScope::TRIG_LIGHT));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(8.64, 96.82)), module, FlutterScope::TIME_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(24.90, 96.79)), module, FlutterScope::X_POS_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(41.15, 96.82)), module, FlutterScope::Y_POS_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(57.40, 96.82)), module, FlutterScope::THRESH_PARAM));
+		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<WhiteLight>>>(mm2px(Vec(8.64, 80.60)), module, VScope::LISSAJOUS_PARAM, VScope::LISSAJOUS_LIGHT));
+		addParam(createParamCentered<ButterKnob>(mm2px(Vec(24.90, 80.55)), module, VScope::X_SCALE_PARAM));
+		addParam(createParamCentered<ButterKnob>(mm2px(Vec(41.15, 80.55)), module, VScope::Y_SCALE_PARAM));
+		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<WhiteLight>>>(mm2px(Vec(57.40, 80.52)), module, VScope::TRIG_PARAM, VScope::TRIG_LIGHT));
+		addParam(createParamCentered<ButterKnob>(mm2px(Vec(8.64, 96.82)), module, VScope::TIME_PARAM));
+		addParam(createParamCentered<ButterKnob>(mm2px(Vec(24.90, 96.79)), module, VScope::X_POS_PARAM));
+		addParam(createParamCentered<ButterKnob>(mm2px(Vec(41.15, 96.82)), module, VScope::Y_POS_PARAM));
+		addParam(createParamCentered<ButterKnob>(mm2px(Vec(57.40, 96.82)), module, VScope::THRESH_PARAM));
 
-		addInput(createInputCentered<ThemedPJ301MPort>(mm2px(Vec(8.64, 113.12)), module, FlutterScope::X_INPUT));
-		addOutput(createOutputCentered<ThemedPJ301MPort>(mm2px(Vec(20.83, 113.12)), module, FlutterScope::X_OUTPUT));
-		addInput(createInputCentered<ThemedPJ301MPort>(mm2px(Vec(33.02, 113.12)), module, FlutterScope::Y_INPUT));
-		addOutput(createOutputCentered<ThemedPJ301MPort>(mm2px(Vec(45.21, 113.12)), module, FlutterScope::Y_OUTPUT));
-		addInput(createInputCentered<ThemedPJ301MPort>(mm2px(Vec(57.40, 113.12)), module, FlutterScope::TRIG_INPUT));
+		addInput(createInputCentered<ButterPort>(mm2px(Vec(8.64, 113.12)), module, VScope::X_INPUT));
+		addOutput(createOutputCentered<ButterPort>(mm2px(Vec(20.83, 113.12)), module, VScope::X_OUTPUT));
+		addInput(createInputCentered<ButterPort>(mm2px(Vec(33.02, 113.12)), module, VScope::Y_INPUT));
+		addOutput(createOutputCentered<ButterPort>(mm2px(Vec(45.21, 113.12)), module, VScope::Y_OUTPUT));
+		addInput(createInputCentered<ButterPort>(mm2px(Vec(57.40, 113.12)), module, VScope::TRIG_INPUT));
 	}
 };
 
 
-Model* modelFlutterScope = createModel<FlutterScope, FlutterScopeWidget>("FlutterScope");
+Model* modelVScope = createModel<VScope, VScopeWidget>("VScope");

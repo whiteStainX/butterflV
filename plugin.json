@@ -7,8 +7,8 @@
   "author": "HuangSong",
   "modules": [
     {
-      "slug": "FlutterScope",
-      "name": "Flutter Scope",
+      "slug": "VScope",
+      "name": "V Scope",
       "description": "Inspects two polyphonic signals with pass-through outputs",
       "keywords": "oscilloscope waveform lissajous xy monitor",
       "tags": [
