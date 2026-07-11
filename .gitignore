@@ -1,0 +1,18 @@
+ref/
+
+# Rack build outputs
+/build/
+/dist/
+/dep/
+/plugin.dylib
+/plugin.dll
+/plugin.so
+*.a
+*.so
+*.dylib
+*.dll
+
+# Local editor/OS files
+.DS_Store
+/.vscode/
+
