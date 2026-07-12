@@ -1,5 +1,10 @@
 ref/
 .env
+.venv/
+.uv-cache/
+__pycache__/
+tmp/
+ref/generated/
 
 # Rack build outputs
 /build/

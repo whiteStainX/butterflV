@@ -15,6 +15,17 @@
         "Visual",
         "Polyphonic"
       ]
+    },
+    {
+      "slug": "VPadMix",
+      "name": "V Pad Mix",
+      "description": "Eight-channel mixer with per-channel monitor displays",
+      "keywords": "mixer scope monitor pad drum performance",
+      "tags": [
+        "Mixer",
+        "Visual",
+        "Polyphonic"
+      ]
     }
   ]
 }
