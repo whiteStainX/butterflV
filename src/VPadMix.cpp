@@ -23,6 +23,7 @@ struct VPadMix : Module {
 		MASTER_PARAM,
 		TIME_PARAM,
 		SCALE_PARAM,
+		OFFSET_PARAM,
 		PARAMS_LEN
 	};
 	enum InputId {
@@ -65,6 +66,7 @@ struct VPadMix : Module {
 
 		configParam(SCALE_PARAM, 0.f, 8.f, 0.f, "Display scale", " V/screen", 1 / 2.f, 20);
 		getParamQuantity(SCALE_PARAM)->snapEnabled = true;
+		configParam(OFFSET_PARAM, -10.f, 10.f, 0.f, "Display offset", " V");
 
 		configOutput(SUM_OUTPUT, "Mix sum");
 		resetBuffers();
@@ -193,6 +195,7 @@ struct VPadMixDisplay : TransparentWidget {
 
 		float gain = module->params[VPadMix::SCALE_PARAM].getValue();
 		gain = std::pow(2.f, std::round(gain)) / 10.f;
+		float offset = module->params[VPadMix::OFFSET_PARAM].getValue();
 
 		NVGcolor traceColor = getTraceColor();
 
@@ -206,7 +209,7 @@ struct VPadMixDisplay : TransparentWidget {
 			float voltage = 0.5f * (min + max);
 			Vec p;
 			p.x = (float) i / (BUFFER_SIZE - 1);
-			p.y = voltage * gain * -0.5f + 0.5f;
+			p.y = (voltage + offset) * gain * -0.5f + 0.5f;
 			p = b.interpolate(p);
 			if (i == 0)
 				nvgMoveTo(args.vg, p.x, p.y);
@@ -245,6 +248,7 @@ struct VPadMixWidget : ModuleWidget {
 		const float inputX = 8.5f;
 		const float modX = 21.5f;
 		const float outputX = 218.f;
+		const float masterX = outputX - (modX - inputX);
 		const float displayX0 = 43.f;
 		const float displayY0 = 26.f;
 		const float displaySize = 28.f;
@@ -270,16 +274,17 @@ struct VPadMixWidget : ModuleWidget {
 			display->channel = i;
 			addChild(display);
 
-			Vec levelPos = displayPos.plus(Vec(displaySize * 0.5f + 6.f, displaySize + 6.f));
+			Vec levelPos = Vec(modX, y);
 			addParam(createParamCentered<ButterRoundBlackKnob>(mm2px(levelPos), module, VPadMix::LEVEL_PARAMS + i));
 
-			Vec mutePos = displayPos.plus(Vec(displaySize * 0.5f - 4.f, displaySize + 6.f));
+			Vec mutePos = displayPos.plus(Vec(displaySize * 0.5f, displaySize + 6.f));
 			addParam(createLightParamCentered<ButterVCVLightLatch<MediumSimpleLight<WhiteLight>>>(mm2px(mutePos), module, VPadMix::MUTE_PARAMS + i, VPadMix::MUTE_LIGHTS + i));
 		}
 
-		addParam(createParamCentered<ButterRoundBlackKnob>(mm2px(Vec(195.f, 109.f)), module, VPadMix::MASTER_PARAM));
-		addParam(createParamCentered<ButterRoundBlackKnob>(mm2px(Vec(195.f, 27.f)), module, VPadMix::TIME_PARAM));
-		addParam(createParamCentered<ButterRoundBlackKnob>(mm2px(Vec(195.f, 48.f)), module, VPadMix::SCALE_PARAM));
+		addParam(createParamCentered<ButterRoundBlackKnob>(mm2px(Vec(masterX, rowY0 + rowStep * 0.5f)), module, VPadMix::TIME_PARAM));
+		addParam(createParamCentered<ButterRoundBlackKnob>(mm2px(Vec(masterX, rowY0 + rowStep * 2.5f)), module, VPadMix::SCALE_PARAM));
+		addParam(createParamCentered<ButterRoundBlackKnob>(mm2px(Vec(masterX, rowY0 + rowStep * 4.5f)), module, VPadMix::OFFSET_PARAM));
+		addParam(createParamCentered<ButterRoundBlackKnob>(mm2px(Vec(masterX, rowY0 + rowStep * 6.5f)), module, VPadMix::MASTER_PARAM));
 		addOutput(createOutputCentered<ButterPJ301MPort>(mm2px(Vec(234.f, 28.f)), module, VPadMix::SUM_OUTPUT));
 	}
 };
