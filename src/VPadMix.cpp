@@ -139,6 +139,7 @@ struct VPadMix : Module {
 
 struct VPadMixDisplay : TransparentWidget {
 	VPadMix* module = NULL;
+	ModuleWidget* moduleWidget = NULL;
 	int channel = 0;
 
 	void drawBackground(const DrawArgs& args, Rect b) {
@@ -168,6 +169,15 @@ struct VPadMixDisplay : TransparentWidget {
 		nvgStroke(args.vg);
 	}
 
+	NVGcolor getTraceColor() {
+		if (!moduleWidget)
+			return SCHEME_YELLOW;
+
+		PortWidget* input = moduleWidget->getInput(VPadMix::IN_INPUTS + channel);
+		CableWidget* cable = APP->scene->rack->getTopCable(input);
+		return cable ? cable->color : SCHEME_YELLOW;
+	}
+
 	void drawTrace(const DrawArgs& args, Rect b) {
 		if (!module)
 			return;
@@ -175,38 +185,37 @@ struct VPadMixDisplay : TransparentWidget {
 		float gain = module->params[VPadMix::SCALE_PARAM].getValue();
 		gain = std::pow(2.f, std::round(gain)) / 10.f;
 
+		NVGcolor traceColor = getTraceColor();
+
 		nvgScissor(args.vg, RECT_ARGS(b));
 		nvgBeginPath(args.vg);
 		for (int i = 0; i < BUFFER_SIZE; i++) {
 			int bufferPos = (module->bufferIndex + i) % BUFFER_SIZE;
 			const MonitorPoint& point = module->pointBuffer[channel][bufferPos];
 			float max = std::isfinite(point.max) ? point.max : 0.f;
+			float min = std::isfinite(point.min) ? point.min : 0.f;
+			float voltage = 0.5f * (min + max);
 			Vec p;
 			p.x = (float) i / (BUFFER_SIZE - 1);
-			p.y = max * gain * -0.5f + 0.5f;
+			p.y = voltage * gain * -0.5f + 0.5f;
 			p = b.interpolate(p);
-			p.y -= 0.75f;
 			if (i == 0)
 				nvgMoveTo(args.vg, p.x, p.y);
 			else
 				nvgLineTo(args.vg, p.x, p.y);
 		}
-		for (int i = BUFFER_SIZE - 1; i >= 0; i--) {
-			int bufferPos = (module->bufferIndex + i) % BUFFER_SIZE;
-			const MonitorPoint& point = module->pointBuffer[channel][bufferPos];
-			float min = std::isfinite(point.min) ? point.min : 0.f;
-			Vec p;
-			p.x = (float) i / (BUFFER_SIZE - 1);
-			p.y = min * gain * -0.5f + 0.5f;
-			p = b.interpolate(p);
-			p.y += 0.75f;
-			nvgLineTo(args.vg, p.x, p.y);
-		}
-		nvgClosePath(args.vg);
-		nvgFillColor(args.vg, nvgRGBA(0x00, 0xd7, 0xc9, 0x70));
-		nvgFill(args.vg);
+		nvgLineCap(args.vg, NVG_ROUND);
+		nvgLineJoin(args.vg, NVG_ROUND);
+		nvgStrokeWidth(args.vg, 1.2f);
+		nvgStrokeColor(args.vg, traceColor);
+		nvgStroke(args.vg);
+
+		float scanX = b.pos.x + b.size.x * module->bufferIndex / BUFFER_SIZE;
+		nvgBeginPath(args.vg);
+		nvgMoveTo(args.vg, scanX, b.pos.y);
+		nvgLineTo(args.vg, scanX, b.pos.y + b.size.y);
 		nvgStrokeWidth(args.vg, 1.f);
-		nvgStrokeColor(args.vg, nvgRGB(0x00, 0xd7, 0xc9));
+		nvgStrokeColor(args.vg, nvgTransRGBA(traceColor, 0x70));
 		nvgStroke(args.vg);
 		nvgResetScissor(args.vg);
 	}
@@ -255,6 +264,7 @@ struct VPadMixWidget : ModuleWidget {
 			VPadMixDisplay* display = createWidget<VPadMixDisplay>(mm2px(displayPos));
 			display->box.size = mm2px(Vec(displaySize, displaySize));
 			display->module = module;
+			display->moduleWidget = this;
 			display->channel = i;
 			addChild(display);
 
