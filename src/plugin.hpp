@@ -9,6 +9,7 @@ using namespace rack;
 extern Plugin* pluginInstance;
 
 extern Model* modelVScope;
+extern Model* modelVPadMix;
 
 
 // butterflV component wrappers.
