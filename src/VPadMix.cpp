@@ -9,8 +9,8 @@ static const int CHANNELS = 8;
 static const int BUFFER_SIZE = 128;
 
 struct MonitorPoint {
-	float min = 0.f;
-	float max = 0.f;
+	float min = INFINITY;
+	float max = -INFINITY;
 };
 
 } // namespace
@@ -86,6 +86,11 @@ struct VPadMix : Module {
 	}
 
 	void process(const ProcessArgs& args) override {
+		if (bufferIndex >= BUFFER_SIZE) {
+			bufferIndex = 0;
+			frameIndex = 0;
+		}
+
 		int sumChannels = 1;
 		for (int i = 0; i < CHANNELS; i++) {
 			sumChannels = std::max(sumChannels, inputs[IN_INPUTS + i].getChannels());
@@ -123,15 +128,19 @@ struct VPadMix : Module {
 			currentPoint[i].max = std::max(currentPoint[i].max, monitor);
 		}
 
-		float deltaTime = dsp::exp2_taylor5(-params[TIME_PARAM].getValue()) / BUFFER_SIZE;
-		int frameCount = std::max(1, (int) std::ceil(deltaTime * args.sampleRate));
-		if (++frameIndex >= frameCount) {
-			frameIndex = 0;
-			for (int i = 0; i < CHANNELS; i++) {
-				pointBuffer[i][bufferIndex] = currentPoint[i];
-				currentPoint[i] = MonitorPoint();
+		// This follows Fundamental Scope's recording model: fill the buffer
+		// from left to right, then restart at the left edge.
+		if (bufferIndex < BUFFER_SIZE) {
+			float deltaTime = dsp::exp2_taylor5(-params[TIME_PARAM].getValue()) / BUFFER_SIZE;
+			int frameCount = std::max(1, (int) std::ceil(deltaTime * args.sampleRate));
+			if (++frameIndex >= frameCount) {
+				frameIndex = 0;
+				for (int i = 0; i < CHANNELS; i++) {
+					pointBuffer[i][bufferIndex] = currentPoint[i];
+					currentPoint[i] = MonitorPoint();
+				}
+				bufferIndex++;
 			}
-			bufferIndex = (bufferIndex + 1) % BUFFER_SIZE;
 		}
 	}
 };
@@ -187,11 +196,11 @@ struct VPadMixDisplay : TransparentWidget {
 
 		NVGcolor traceColor = getTraceColor();
 
+		nvgSave(args.vg);
 		nvgScissor(args.vg, RECT_ARGS(b));
 		nvgBeginPath(args.vg);
 		for (int i = 0; i < BUFFER_SIZE; i++) {
-			int bufferPos = (module->bufferIndex + i) % BUFFER_SIZE;
-			const MonitorPoint& point = module->pointBuffer[channel][bufferPos];
+			const MonitorPoint& point = module->pointBuffer[channel][i];
 			float max = std::isfinite(point.max) ? point.max : 0.f;
 			float min = std::isfinite(point.min) ? point.min : 0.f;
 			float voltage = 0.5f * (min + max);
@@ -209,15 +218,8 @@ struct VPadMixDisplay : TransparentWidget {
 		nvgStrokeWidth(args.vg, 1.2f);
 		nvgStrokeColor(args.vg, traceColor);
 		nvgStroke(args.vg);
-
-		float scanX = b.pos.x + b.size.x * module->bufferIndex / BUFFER_SIZE;
-		nvgBeginPath(args.vg);
-		nvgMoveTo(args.vg, scanX, b.pos.y);
-		nvgLineTo(args.vg, scanX, b.pos.y + b.size.y);
-		nvgStrokeWidth(args.vg, 1.f);
-		nvgStrokeColor(args.vg, nvgTransRGBA(traceColor, 0x70));
-		nvgStroke(args.vg);
 		nvgResetScissor(args.vg);
+		nvgRestore(args.vg);
 	}
 
 	void draw(const DrawArgs& args) override {
