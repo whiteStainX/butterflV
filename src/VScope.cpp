@@ -508,26 +508,26 @@ struct ScopeWidget : ModuleWidget {
 		setModule(module);
 		setPanel(createPanel(asset::plugin(pluginInstance, "res/panels/VScope.svg")));
 
-		addChild(createWidget<ThemedScrew>(Vec(RACK_GRID_WIDTH, 0)));
-		addChild(createWidget<ThemedScrew>(Vec(box.size.x - 2 * RACK_GRID_WIDTH, 0)));
-		addChild(createWidget<ThemedScrew>(Vec(RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
-		addChild(createWidget<ThemedScrew>(Vec(box.size.x - 2 * RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
+		addChild(createWidget<ButterScrewBlack>(Vec(RACK_GRID_WIDTH, 0)));
+		addChild(createWidget<ButterScrewBlack>(Vec(box.size.x - 2 * RACK_GRID_WIDTH, 0)));
+		addChild(createWidget<ButterScrewBlack>(Vec(RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
+		addChild(createWidget<ButterScrewBlack>(Vec(box.size.x - 2 * RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
 
-		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<WhiteLight>>>(mm2px(Vec(8.643, 80.603)), module, VScope::LISSAJOUS_PARAM, VScope::LISSAJOUS_LIGHT));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(24.897, 80.551)), module, VScope::X_SCALE_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(41.147, 80.551)), module, VScope::Y_SCALE_PARAM));
-		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<WhiteLight>>>(mm2px(Vec(57.397, 80.521)), module, VScope::TRIG_PARAM, VScope::TRIG_LIGHT));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(8.643, 96.819)), module, VScope::TIME_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(24.897, 96.789)), module, VScope::X_POS_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(41.147, 96.815)), module, VScope::Y_POS_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(57.397, 96.815)), module, VScope::THRESH_PARAM));
+		addParam(createLightParamCentered<ButterVCVLightLatch<MediumSimpleLight<WhiteLight>>>(mm2px(Vec(8.643, 80.603)), module, VScope::LISSAJOUS_PARAM, VScope::LISSAJOUS_LIGHT));
+		addParam(createParamCentered<ButterRoundBlackKnob>(mm2px(Vec(24.897, 80.551)), module, VScope::X_SCALE_PARAM));
+		addParam(createParamCentered<ButterRoundBlackKnob>(mm2px(Vec(41.147, 80.551)), module, VScope::Y_SCALE_PARAM));
+		addParam(createLightParamCentered<ButterVCVLightLatch<MediumSimpleLight<WhiteLight>>>(mm2px(Vec(57.397, 80.521)), module, VScope::TRIG_PARAM, VScope::TRIG_LIGHT));
+		addParam(createParamCentered<ButterRoundBlackKnob>(mm2px(Vec(8.643, 96.819)), module, VScope::TIME_PARAM));
+		addParam(createParamCentered<ButterRoundBlackKnob>(mm2px(Vec(24.897, 96.789)), module, VScope::X_POS_PARAM));
+		addParam(createParamCentered<ButterRoundBlackKnob>(mm2px(Vec(41.147, 96.815)), module, VScope::Y_POS_PARAM));
+		addParam(createParamCentered<ButterRoundBlackKnob>(mm2px(Vec(57.397, 96.815)), module, VScope::THRESH_PARAM));
 
-		addInput(createInputCentered<ThemedPJ301MPort>(mm2px(Vec(8.643, 113.115)), module, VScope::X_INPUT));
-		addInput(createInputCentered<ThemedPJ301MPort>(mm2px(Vec(33.023, 113.115)), module, VScope::Y_INPUT));
-		addInput(createInputCentered<ThemedPJ301MPort>(mm2px(Vec(57.397, 113.115)), module, VScope::TRIG_INPUT));
+		addInput(createInputCentered<ButterPJ301MPort>(mm2px(Vec(8.643, 113.115)), module, VScope::X_INPUT));
+		addInput(createInputCentered<ButterPJ301MPort>(mm2px(Vec(33.023, 113.115)), module, VScope::Y_INPUT));
+		addInput(createInputCentered<ButterPJ301MPort>(mm2px(Vec(57.397, 113.115)), module, VScope::TRIG_INPUT));
 
-		addOutput(createOutputCentered<ThemedPJ301MPort>(mm2px(Vec(20.833, 113.115)), module, VScope::X_OUTPUT));
-		addOutput(createOutputCentered<ThemedPJ301MPort>(mm2px(Vec(45.212, 113.115)), module, VScope::Y_OUTPUT));
+		addOutput(createOutputCentered<ButterPJ301MPort>(mm2px(Vec(20.833, 113.115)), module, VScope::X_OUTPUT));
+		addOutput(createOutputCentered<ButterPJ301MPort>(mm2px(Vec(45.212, 113.115)), module, VScope::Y_OUTPUT));
 
 		ScopeDisplay* display = createWidget<ScopeDisplay>(mm2px(Vec(0.0, 13.039)));
 		display->box.size = mm2px(Vec(66.04, 55.88));
